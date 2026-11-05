@@ -1,0 +1,129 @@
+<html>
+<head>
+<title>Random calculations</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        padding: 20px;
+        background-color: lightgreen;
+    }
+
+    .Boxer {
+        background: lightyellow;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+    }
+
+    h2 {
+        color: #333;
+    }
+
+    input {
+        padding: 8px;
+        width: 150px;
+    }
+
+    button {
+        padding: 8px 12px;
+        margin-left: 5px;
+    }
+
+    .result {
+        margin-top: 10px;
+        font-weight: bold;
+        color: darkblue;
+    }
+</style>
+</head>
+<body>
+
+<div class="Boxer">
+    <h2>1. Factorial Calculator (N!)</h2>
+    <input type="number" id="factorialN" placeholder="Enter N">
+    <button onclick="Factorial()">Calculate</button>
+    <div class="result" id="factorialResult"></div>
+</div>
+
+<div class="Boxer">
+    <h2>2. Sum of Numbers from 1 to N</h2>
+    <input type="number" id="sumN" placeholder="Enter N">
+    <button onclick="Summer()">Calculate</button>
+    <div class="result" id="sumResult"></div>
+</div>
+
+<div class="Boxer">
+    <h2>3. Sum of Odd and Even Numbers</h2>
+    <input type="number" id="oddEvenN" placeholder="Enter N">
+    <button onclick="Oddhead()">Calculate</button>
+    <div class="result" id="oddEvenResult"></div>
+</div>
+
+<script>
+
+function Factorial() {
+    let n = parseInt(document.getElementById("factorialN").value);
+
+    if (n < 0) {
+        document.getElementById("factorialResult").innerHTML = "Unspecified";
+        return;
+    }
+
+    let factorial = 1;
+
+    for (let i = 1; i <= n; i++) {
+        factorial *= i;
+    }
+
+    document.getElementById("factorialResult").innerHTML =
+        "Answer: " + factorial;
+}
+
+function Summer() {
+    let n = parseInt(document.getElementById("sumN").value);
+
+    if (n < 1) {
+        document.getElementById("sumResult").innerHTML = "Unspecified";
+        return;
+    }
+
+    let sum = 0;
+
+    for (let i = 1; i <= n; i++) {
+        sum += i;
+    }
+
+    document.getElementById("sumResult").innerHTML =
+        "Answer: " + sum;
+}
+
+function Oddhead() {
+    let n = parseInt(document.getElementById("oddEvenN").value);
+
+    if (n < 1) {
+        document.getElementById("oddEvenResult").innerHTML = "Unspecified";
+        return;
+    }
+
+    let oddSum = 0;
+    let evenSum = 0;
+
+    for (let i = 1; i <= n; i++) {
+        if (i % 2 === 0) {
+            evenSum += i;
+        } else {
+            oddSum += i;
+        }
+    }
+
+    document.getElementById("oddEvenResult").innerHTML =
+        "Sum of Odd = " + oddSum +
+        "<br>Sum of Even = " + evenSum;
+}
+
+</script>
+
+</body>
+</html>
