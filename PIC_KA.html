@@ -1,0 +1,180 @@
+<html>
+<head>
+    <title>PIC homework</title>
+    <style>
+        body {
+            background-color: #f4f1ea;
+            font-family: Verdana, sans-serif;
+            max-width: 700px;
+            padding: 20px;
+        }
+        h1 {
+            color: darkblue;
+            border-bottom: 2px solid black;
+            padding-bottom: 5px;
+        }
+        .section {
+            background-color: lightyellow;
+            border: 2px solid black;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        input {
+            font-family: Courier New, monospace;
+            font-size: 16px;
+            padding: 6px;
+            border: 1px solid black;
+        }
+        button {
+            font-size: 15px;
+            padding: 6px 14px;
+            background-color: lightgreen;
+            border: 1px solid black;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #90ee90;
+        }
+        .result {
+            margin-top: 12px;
+            font-family: Courier New, monospace;
+            font-weight: bold;
+            color: darkblue;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>PIC checker</h1>
+    <p>By Kasra Zahedi</p>
+
+    <div class="section">
+        <h2>Check Personal Identity Code</h2>
+        <p>Format: DDMMYYCZZZQ (example: 131052B308T)</p>
+        <input type="text" id="pic1" placeholder="131052B308T">
+        <button onclick="checkPIC()">Submit</button>
+        <p class="result" id="res1"></p>
+    </div>
+
+    <div class="section">
+        <h2>Create ID</h2>
+        <p>Enter initial 10 characters: DDMMYYCZZZ (example: 131052-308).</p>
+        <input type="text" id="pic2" placeholder="131052-308">
+        <button onclick="createID()">Create</button>
+        <p class="result" id="res2"></p>
+    </div>
+
+    <script>
+        let table = "0123456789ABCDEFHJKLMNPRSTUVWXY";
+
+        function checkDate(ddmmyy, sign) {
+            let day = Number(ddmmyy.slice(0, 2));
+            let month = Number(ddmmyy.slice(2, 4));
+            let year = Number(ddmmyy.slice(4, 6));
+
+            if (isNaN(day) || isNaN(month) || isNaN(year)) return "date must be numbers";
+            if (month < 1 || month > 12) return "day or month is incorrect";
+
+            if (sign == "+") year = 1800 + year;
+            else if (sign == "-") year = 1900 + year;
+            else if (sign == "A") year = 2000 + year;
+            else return "century sign must be +, -, or A";
+
+            let daysInMonth = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+            if ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)) {
+                daysInMonth[2] = 29;
+            }
+
+            if (day < 1 || day > daysInMonth[month]) {
+                if (month == 2 && day > 28) return "day or month is incorrect";
+                return "day is wrong";
+            }
+            return "OK";
+        }
+
+        function checkPIC() {
+            let pic = document.getElementById("pic1").value.trim().toUpperCase();
+            let out = document.getElementById("res1");
+
+            if (pic.length != 11) {
+                out.innerHTML = "valid: No (must be 11 characters)";
+                return;
+            }
+
+            let ddmmyy = pic.slice(0, 6);
+            let sign = pic[6];
+            let numStr = pic.slice(7, 10);
+            let lastChar = pic[10];
+            let num = Number(numStr);
+
+            if (isNaN(num) || num < 2 || num > 899) {
+                out.innerHTML = "valid: No (number must be 002-899)";
+                return;
+            }
+
+            let dateStatus = checkDate(ddmmyy, sign);
+            if (dateStatus != "OK") {
+                out.innerHTML = "valid: No, " + dateStatus;
+                return;
+            }
+
+            let correctChar = table[Number(ddmmyy + numStr) % 31];
+            if (lastChar != correctChar) {
+                out.innerHTML = "valid: No (wrong control character)";
+                return;
+            }
+
+            let gender = "Male";
+            if (num % 2 == 0) gender = "Female";
+
+            let day = Number(ddmmyy.slice(0, 2));
+            let month = Number(ddmmyy.slice(2, 4));
+            let year = Number(ddmmyy.slice(4, 6));
+            if (sign == "+") year += 1800;
+            if (sign == "-") year += 1900;
+            if (sign == "A") year += 2000;
+
+            let today = new Date();
+            let years = today.getFullYear() - year;
+            let months = today.getMonth() + 1 - month;
+            let days = today.getDate() - day;
+
+            if (days < 0) { months--; days += 30; }
+            if (months < 0) { years--; months += 12; }
+
+            out.innerHTML = "valid: Yes<br>Gender: " + gender + "<br>Your age is: " + years +
+                " (" + years + " years " + months + " months " + days + " days)";
+        }
+
+        function createID() {
+            let prefix = document.getElementById("pic2").value.trim().toUpperCase();
+            let out = document.getElementById("res2");
+
+            if (prefix.length != 10) {
+                out.innerHTML = "Enter 10 characters (e.g. 131052-308)";
+                return;
+            }
+
+            let ddmmyy = prefix.slice(0, 6);
+            let sign = prefix[6];
+            let numStr = prefix.slice(7, 10);
+            let num = Number(numStr);
+
+            if (isNaN(num) || num < 2 || num > 899) {
+                out.innerHTML = "Individual number must be 002-899";
+                return;
+            }
+
+            let dateStatus = checkDate(ddmmyy, sign);
+            if (dateStatus != "OK") {
+                out.innerHTML = "Invalid date: " + dateStatus;
+                return;
+            }
+
+            let controlChar = table[Number(ddmmyy + numStr) % 31];
+            out.innerHTML = "Output: " + controlChar + " (Full ID: " + prefix + controlChar + ")";
+        }
+    </script>
+
+</body>
+</html>
